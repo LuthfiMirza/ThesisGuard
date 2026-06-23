@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('repository_match_segments', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('repository_similarity_result_id')->constrained()->cascadeOnUpdate()->cascadeOnDelete();
+            $table->unsignedBigInteger('repository_similarity_result_id');
             $table->unsignedBigInteger('hash');
             $table->unsignedInteger('source_position');
             $table->unsignedInteger('repository_position');
@@ -20,8 +20,13 @@ return new class extends Migration
             $table->text('repository_excerpt')->nullable();
             $table->timestamps();
 
-            $table->index(['repository_similarity_result_id', 'source_position']);
-            $table->index(['hash', 'repository_position']);
+            $table->index(['repository_similarity_result_id', 'source_position'], 'repo_match_result_source_pos_index');
+            $table->index(['hash', 'repository_position'], 'repo_match_hash_repo_pos_index');
+            $table->foreign('repository_similarity_result_id', 'repo_match_result_fk')
+                ->references('id')
+                ->on('repository_similarity_results')
+                ->cascadeOnUpdate()
+                ->cascadeOnDelete();
         });
     }
 

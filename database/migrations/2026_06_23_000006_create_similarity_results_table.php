@@ -21,8 +21,8 @@ return new class extends Migration
             $table->unsignedSmallInteger('window_size');
             $table->timestamps();
 
-            $table->unique(['source_document_id', 'compared_document_id']);
-            $table->index(['source_document_id', 'similarity_percentage']);
+            $table->unique(['source_document_id', 'compared_document_id'], 'sim_results_src_cmp_unique');
+            $table->index(['source_document_id', 'similarity_percentage'], 'sim_results_src_score_index');
         });
     }
 

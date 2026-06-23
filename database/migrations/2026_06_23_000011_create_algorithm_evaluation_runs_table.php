@@ -24,7 +24,7 @@ return new class extends Migration
 
         Schema::create('algorithm_evaluation_cases', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('algorithm_evaluation_run_id')->constrained()->cascadeOnUpdate()->cascadeOnDelete();
+            $table->unsignedBigInteger('algorithm_evaluation_run_id');
             $table->string('case_name');
             $table->string('expected_label')->nullable();
             $table->decimal('similarity_percentage', 5, 2);
@@ -32,6 +32,12 @@ return new class extends Migration
             $table->unsignedInteger('source_fingerprints');
             $table->unsignedInteger('target_fingerprints');
             $table->timestamps();
+
+            $table->foreign('algorithm_evaluation_run_id', 'algo_eval_case_run_fk')
+                ->references('id')
+                ->on('algorithm_evaluation_runs')
+                ->cascadeOnUpdate()
+                ->cascadeOnDelete();
         });
     }
 

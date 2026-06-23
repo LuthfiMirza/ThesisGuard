@@ -25,7 +25,7 @@ return new class extends Migration
 
         Schema::create('winnowing_experiment_cases', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('winnowing_experiment_run_id')->constrained()->cascadeOnUpdate()->cascadeOnDelete();
+            $table->unsignedBigInteger('winnowing_experiment_run_id');
             $table->string('scenario');
             $table->unsignedTinyInteger('modification_percentage');
             $table->decimal('expected_similarity', 5, 2);
@@ -36,6 +36,12 @@ return new class extends Migration
             $table->unsignedInteger('process_time_ms');
             $table->decimal('accuracy', 5, 2);
             $table->timestamps();
+
+            $table->foreign('winnowing_experiment_run_id', 'win_exp_case_run_fk')
+                ->references('id')
+                ->on('winnowing_experiment_runs')
+                ->cascadeOnUpdate()
+                ->cascadeOnDelete();
         });
     }
 

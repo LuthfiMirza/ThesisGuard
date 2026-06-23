@@ -21,8 +21,8 @@ return new class extends Migration
             $table->unsignedSmallInteger('window_size');
             $table->timestamps();
 
-            $table->unique(['source_document_id', 'repository_document_id']);
-            $table->index(['source_document_id', 'similarity_percentage']);
+            $table->unique(['source_document_id', 'repository_document_id'], 'repo_sim_src_repo_unique');
+            $table->index(['source_document_id', 'similarity_percentage'], 'repo_sim_src_score_index');
         });
     }
 

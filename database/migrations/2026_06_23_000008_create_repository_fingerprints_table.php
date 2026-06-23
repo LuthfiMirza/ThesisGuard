@@ -17,9 +17,9 @@ return new class extends Migration
             $table->unsignedSmallInteger('window_size');
             $table->string('gram', 255)->nullable();
 
-            $table->unique(['repository_document_id', 'position', 'hash']);
-            $table->index(['hash', 'repository_document_id']);
-            $table->index(['repository_document_id', 'k_gram', 'window_size']);
+            $table->unique(['repository_document_id', 'position', 'hash'], 'repo_fp_doc_pos_hash_unique');
+            $table->index(['hash', 'repository_document_id'], 'repo_fp_hash_doc_index');
+            $table->index(['repository_document_id', 'k_gram', 'window_size'], 'repo_fp_doc_params_index');
         });
     }
 
