@@ -44,7 +44,10 @@ class AcademicRepositoryIndexerService
 
             if (! $force && $existing?->sha256_hash === $hash && $existing->fingerprints()->exists()) {
                 $summary['skipped']++;
-                $logger?('SKIP', $relativePath, 'Tidak berubah sejak indexing terakhir.');
+                if ($logger !== null) {
+                    $logger('SKIP', $relativePath, 'Tidak berubah sejak indexing terakhir.');
+                }
+
                 continue;
             }
 
@@ -73,7 +76,9 @@ class AcademicRepositoryIndexerService
 
                 $this->storeFingerprints($repositoryDocument, $content);
                 $summary['indexed']++;
-                $logger?('INDEXED', $relativePath, 'Fingerprint tersimpan: '.$repositoryDocument->fingerprints()->count());
+                if ($logger !== null) {
+                    $logger('INDEXED', $relativePath, 'Fingerprint tersimpan: '.$repositoryDocument->fingerprints()->count());
+                }
             } catch (Throwable $exception) {
                 $summary['failed']++;
                 RepositoryDocument::query()->updateOrCreate(
@@ -90,7 +95,9 @@ class AcademicRepositoryIndexerService
                         'notes' => $exception->getMessage(),
                     ]
                 );
-                $logger?('FAILED', $relativePath, $exception->getMessage());
+                if ($logger !== null) {
+                    $logger('FAILED', $relativePath, $exception->getMessage());
+                }
             }
         }
 

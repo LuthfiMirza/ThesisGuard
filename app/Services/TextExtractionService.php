@@ -3,8 +3,9 @@
 namespace App\Services;
 
 use App\Models\Document;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use RuntimeException;
+use Throwable;
 use ZipArchive;
 
 class TextExtractionService
@@ -19,14 +20,26 @@ class TextExtractionService
     public function extractPath(string $path, string $extension): string
     {
         if (! is_file($path)) {
-            throw new RuntimeException('File dokumen tidak ditemukan.');
+            Log::warning('File dokumen tidak ditemukan untuk ekstraksi teks.', ['path' => $path]);
+
+            return '';
         }
 
-        return match (strtolower($extension)) {
-            'docx' => $this->extractDocx($path),
-            'pdf' => $this->extractPdf($path),
-            default => throw new RuntimeException('Format dokumen belum didukung untuk ekstraksi teks.'),
-        };
+        try {
+            return match (strtolower($extension)) {
+                'docx' => $this->extractDocx($path),
+                'pdf' => $this->extractPdf($path),
+                default => $this->unsupported($path, $extension),
+            };
+        } catch (Throwable $exception) {
+            Log::warning('Ekstraksi teks dokumen gagal.', [
+                'path' => $path,
+                'extension' => $extension,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return '';
+        }
     }
 
     private function extractDocx(string $path): string
@@ -34,14 +47,18 @@ class TextExtractionService
         $zip = new ZipArchive;
 
         if ($zip->open($path) !== true) {
-            throw new RuntimeException('File DOCX tidak dapat dibuka.');
+            Log::warning('File DOCX tidak dapat dibuka atau terproteksi.', ['path' => $path]);
+
+            return '';
         }
 
         $xml = $zip->getFromName('word/document.xml');
         $zip->close();
 
         if ($xml === false) {
-            throw new RuntimeException('Konten utama DOCX tidak ditemukan.');
+            Log::warning('Konten utama DOCX tidak ditemukan.', ['path' => $path]);
+
+            return '';
         }
 
         $xml = preg_replace('/<w:(tab|br)\b[^>]*\/>/i', ' ', $xml) ?? $xml;
@@ -61,7 +78,9 @@ class TextExtractionService
         $raw = file_get_contents($path);
 
         if ($raw === false) {
-            throw new RuntimeException('File PDF tidak dapat dibaca.');
+            Log::warning('File PDF tidak dapat dibaca.', ['path' => $path]);
+
+            return '';
         }
 
         preg_match_all('/stream\R(.*?)\Rendstream/s', $raw, $streams);
@@ -116,5 +135,15 @@ class TextExtractionService
                 default => chr(octdec($match[1])),
             };
         }, $value) ?? $value;
+    }
+
+    private function unsupported(string $path, string $extension): string
+    {
+        Log::warning('Format dokumen belum didukung untuk ekstraksi teks.', [
+            'path' => $path,
+            'extension' => $extension,
+        ]);
+
+        return '';
     }
 }

@@ -41,10 +41,9 @@ class SimilarityService
         Document::query()
             ->whereKeyNot($sourceDocument->id)
             ->whereHas('fingerprints')
-            ->with('fingerprints:id,document_id,hash')
             ->chunkById(100, function ($documents) use ($sourceDocument, $sourceHashes, $kGram, $windowSize): void {
                 foreach ($documents as $comparedDocument) {
-                    $result = $this->calculate($sourceHashes, $comparedDocument->fingerprints->pluck('hash')->all());
+                    $result = $this->calculate($sourceHashes, $comparedDocument->fingerprints()->pluck('hash')->all());
 
                     SimilarityResult::create([
                         'source_document_id' => $sourceDocument->id,
@@ -72,10 +71,9 @@ class SimilarityService
 
         RepositoryDocument::query()
             ->whereHas('fingerprints')
-            ->with('fingerprints:id,repository_document_id,hash')
             ->chunkById(100, function ($repositoryDocuments) use ($sourceDocument, $sourceHashes, $kGram, $windowSize): void {
                 foreach ($repositoryDocuments as $repositoryDocument) {
-                    $result = $this->calculate($sourceHashes, $repositoryDocument->fingerprints->pluck('hash')->all());
+                    $result = $this->calculate($sourceHashes, $repositoryDocument->fingerprints()->pluck('hash')->all());
 
                     $similarityResult = RepositorySimilarityResult::create([
                         'source_document_id' => $sourceDocument->id,
